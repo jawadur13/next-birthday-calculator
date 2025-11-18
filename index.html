@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Next Birthday Calculator</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: radial-gradient(circle at top, #1f2933, #020617);
+            color: #e5e7eb;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .card {
+            background: rgba(15, 23, 42, 0.95);
+            border-radius: 16px;
+            padding: 24px 22px;
+            max-width: 440px;
+            width: 100%;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+            border: 1px solid rgba(148, 163, 184, 0.35);
+        }
+
+        h1 {
+            font-size: 1.4rem;
+            margin: 0 0 10px;
+            text-align: center;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.7rem;
+            padding: 3px 7px;
+            border-radius: 999px;
+            background: rgba(30, 64, 175, 0.5);
+            border: 1px solid rgba(129, 140, 248, 0.6);
+            color: #e5e7eb;
+            margin-bottom: 10px;
+        }
+
+        .mode-row {
+            display: flex;
+            justify-content: center;
+            gap: 6px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+
+        .mode-pill {
+            font-size: 0.7rem;
+            padding: 4px 9px;
+            border-radius: 999px;
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid rgba(148, 163, 184, 0.6);
+            cursor: pointer;
+            user-select: none;
+        }
+
+            .mode-pill span {
+                opacity: 0.7;
+            }
+
+            .mode-pill.active {
+                background: linear-gradient(90deg, #6366f1, #8b5cf6);
+                border-color: rgba(129, 140, 248, 0.9);
+                color: #f9fafb;
+            }
+
+                .mode-pill.active span {
+                    opacity: 1;
+                }
+
+        label {
+            font-size: 0.85rem;
+            color: #d1d5db;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        select {
+            width: 100%;
+            padding: 8px 10px;
+            border-radius: 8px;
+            border: 1px solid #4b5563;
+            background: #020617;
+            color: #e5e7eb;
+            font-size: 0.9rem;
+            box-sizing: border-box;
+        }
+
+            select:focus {
+                outline: none;
+                border-color: #6366f1;
+                box-shadow: 0 0 0 1px #6366f1;
+            }
+
+        .field {
+            margin-bottom: 12px;
+        }
+
+        .field-row {
+            display: flex;
+            gap: 8px;
+        }
+
+            .field-row .field-inner {
+                flex: 1;
+            }
+
+        button {
+            width: 100%;
+            padding: 9px;
+            margin-top: 6px;
+            border-radius: 999px;
+            border: none;
+            background: linear-gradient(90deg, #6366f1, #8b5cf6);
+            color: white;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.1s ease, box-shadow 0.1s ease, opacity 0.2s;
+        }
+
+            button:disabled {
+                opacity: 0.6;
+                cursor: default;
+                box-shadow: none;
+                transform: none;
+            }
+
+            button:hover:not(:disabled) {
+                transform: translateY(-1px);
+                box-shadow: 0 12px 25px rgba(79, 70, 229, 0.45);
+            }
+
+        .visual {
+            margin-top: 12px;
+            padding: 8px 10px;
+            border-radius: 10px;
+            background: radial-gradient(circle at top, rgba(6, 95, 70, 0.25), rgba(2, 6, 23, 0.95));
+            border: 1px solid rgba(74, 222, 128, 0.4);
+            font-family: "JetBrains Mono", "Fira Code", monospace;
+            font-size: 0.72rem;
+            min-height: 60px;
+            max-height: 90px;
+            overflow: hidden;
+            color: #4ade80;
+            display: none;
+        }
+
+            .visual pre {
+                margin: 0;
+                white-space: pre;
+            }
+
+        .log {
+            margin-top: 8px;
+            padding: 10px 10px 8px;
+            border-radius: 10px;
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px dashed rgba(148, 163, 184, 0.4);
+            font-family: "JetBrains Mono", "Fira Code", monospace;
+            font-size: 0.74rem;
+            line-height: 1.35;
+            max-height: 120px;
+            overflow-y: auto;
+        }
+
+        .log-line {
+            opacity: 0;
+            transform: translateY(6px);
+            animation: fadeInUp 0.28s forwards;
+        }
+
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result {
+            margin-top: 10px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            background: rgba(6, 78, 59, 0.85);
+            border: 1px solid rgba(34, 197, 94, 0.45);
+            font-size: 0.9rem;
+        }
+
+        .error {
+            margin-top: 10px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            background: rgba(127, 29, 29, 0.9);
+            border: 1px solid rgba(239, 68, 68, 0.7);
+            font-size: 0.86rem;
+        }
+
+        .tiny {
+            margin-top: 6px;
+            font-size: 0.7rem;
+            color: #9ca3af;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>Next Birthday Calculator</h1>
+
+        <div class="badge">
+            <span>📅 Date Utility</span>
+            <span>•</span>
+            <span>Next birthday finder</span>
+        </div>
+
+        <div class="mode-row">
+            <div class="mode-pill active" data-mode="standard"><span>Standard</span></div>
+            <div class="mode-pill" data-mode="advanced"><span>Advanced</span></div>
+            <div class="mode-pill" data-mode="pro"><span>Pro</span></div>
+            <div class="mode-pill" data-mode="ultra"><span>Ultra</span></div>
+        </div>
+
+        <!-- Birthday: day + month only -->
+        <div class="field">
+            <label>Your birthday (day &amp; month)</label>
+            <div class="field-row">
+                <div class="field-inner">
+                    <select id="bday">
+                        <option value="">Day</option>
+                    </select>
+                </div>
+                <div class="field-inner">
+                    <select id="bmonth">
+                        <option value="">Month</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Today's date: day + month + year -->
+        <div class="field">
+            <label>Today's date</label>
+            <div class="field-row">
+                <div class="field-inner">
+                    <select id="tday">
+                        <option value="">Day</option>
+                    </select>
+                </div>
+                <div class="field-inner">
+                    <select id="tmonth">
+                        <option value="">Month</option>
+                    </select>
+                </div>
+                <div class="field-inner">
+                    <select id="tyear">
+                        <option value="">Year</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <button id="calcBtn">Calculate Next Birthday</button>
+
+        <div id="error" class="error" style="display:none;"></div>
+        <div id="result" class="result" style="display:none;"></div>
+
+        <div class="visual" id="visual"></div>
+        <div class="log" id="log"></div>
+
+        <div class="tiny">
+            The calculator determines the next calendar date on which your birthday occurs.
+        </div>
+    </div>
+
+    <script>
+        const bdaySelect = document.getElementById("bday");
+        const bmonthSelect = document.getElementById("bmonth");
+        const tdaySelect = document.getElementById("tday");
+        const tmonthSelect = document.getElementById("tmonth");
+        const tyearSelect = document.getElementById("tyear");
+        const calcBtn = document.getElementById("calcBtn");
+        const resultBox = document.getElementById("result");
+        const errorBox = document.getElementById("error");
+        const logBox = document.getElementById("log");
+        const visualBox = document.getElementById("visual");
+        const modePills = document.querySelectorAll(".mode-pill");
+
+        let currentMode = "standard";
+        let matrixIntervalId = null;
+
+        const MODE_CONFIG = {
+            standard: {
+                delay: 1420,
+                steps: [
+                    "Running basic date analysis…",
+                    "Checking calendar boundaries…",
+                    "Finalizing next birthday date…"
+                ]
+            },
+            advanced: {
+                delay: 1980,
+                steps: [
+                    "Launching advanced date engine…",
+                    "Validating input structure…",
+                    "Evaluating current year timeline…",
+                    "Resolving next birthday occurrence…",
+                    "Preparing structured output…"
+                ]
+            },
+            pro: {
+                delay: 2580,
+                steps: [
+                    "Booting pro-level time module…",
+                    "Syncing with local system clock…",
+                    "Cross-checking calendar consistency…",
+                    "Scanning forward for valid birthday windows…",
+                    "Locking onto nearest occurrence…",
+                    "Formatting response payload…"
+                ]
+            },
+            ultra: {
+                delay: 3150,
+                steps: [
+                    "Initializing ultra-precision temporal core…",
+                    "Aligning with atomic clock grid…",
+                    "Running multi-year leap-day simulation…",
+                    "Verifying edge cases and rare dates…",
+                    "Computing next valid birthday in timeline…",
+                    "Performing integrity checks on result…",
+                    "Sealing output…"
+                ]
+            }
+        };
+
+        const ERROR_MESSAGES = {
+            missingFields: [
+                "Select all the fields first, boss. The app can’t freestyle dates out of thin air 😤",
+                "Half-filled form detected. Finish the combo, then we talk 😌",
+                "You gave me vibes, not data. Pick every value properly, captain 📅",
+                "Some fields are still empty. Even calculators need basic info, fam 😂",
+                "Form incomplete. This isn’t a trailer, I need the full movie 💀"
+            ],
+            invalidToday: [
+                "That 'today' date doesn’t exist. Nice try, multiverse explorer 😅",
+                "You just picked a ghost date for today. Even the calendar is confused 🥲",
+                "Reality check: that’s not a valid date. Time said 'who dis?' 👀",
+                "System log: attempted to use a non-existent day. Bold of you, ngl 😂",
+                "Today’s date is wild. Calendar can’t keep up with your imagination 🤯"
+            ],
+            invalidBirthday: [
+                "This birthday combo isn’t on any calendar. You just invented DLC for time, champ 😂",
+                "Bro, even February looked at that birthday and said ‘nah’ 💀",
+                "That birthday date is illegal in most calendars. Respectfully, try again 😌",
+                "Your birthday input just got rejected by the universe. Fix the day & month 😭",
+                "Calendar says: '404 – Birthday not found'. Adjust it a bit, legend 🤝"
+            ]
+        };
+
+        const BIRTHDAY_MESSAGES = [
+            `🎉 <strong>Happy Birthday, legend!</strong> Today is officially YOUR day — go cut the cake, spam stories, and act like the main character 😎🔥<br><br><span style="font-size:0.85rem;opacity:0.8;">({DATE})</span>`,
+            `🎂 <strong>It’s your birthday today!</strong> Schedule: eat, chill, repeat. Everything else can wait fr 💫<br><br><span style="font-size:0.85rem;opacity:0.8;">({DATE})</span>`,
+            `✨ <strong>Birthday alert!</strong> Universe just dropped a new year of you. Soft launch your vibes properly today 😌🌈<br><br><span style="font-size:0.85rem;opacity:0.8;">({DATE})</span>`,
+            `🔥 <strong>Happy Level-Up Day!</strong> New age unlocked, same OG you. Celebrate like you’re trending worldwide 💥<br><br><span style="font-size:0.85rem;opacity:0.8;">({DATE})</span>`
+        ];
+
+        const MATRIX_CHARS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ#$%&@";
+
+        function pickRandom(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        // Mode switching
+        modePills.forEach(pill => {
+            pill.addEventListener("click", () => {
+                modePills.forEach(p => p.classList.remove("active"));
+                pill.classList.add("active");
+                currentMode = pill.dataset.mode;
+            });
+        });
+
+        // Populate dropdowns
+        function initDropdowns() {
+            // Days 1–31
+            for (let d = 1; d <= 31; d++) {
+                const opt1 = document.createElement("option");
+                opt1.value = d;
+                opt1.textContent = d;
+                bdaySelect.appendChild(opt1);
+
+                const opt2 = document.createElement("option");
+                opt2.value = d;
+                opt2.textContent = d;
+                tdaySelect.appendChild(opt2);
+            }
+
+            // Months
+            const months = [
+                "January", "February", "March", "April", "May", "June",
+                "July", "August", "September", "October", "November", "December"
+            ];
+            months.forEach((m, index) => {
+                const v = index + 1;
+
+                const optB = document.createElement("option");
+                optB.value = v;
+                optB.textContent = m;
+                bmonthSelect.appendChild(optB);
+
+                const optT = document.createElement("option");
+                optT.value = v;
+                optT.textContent = m;
+                tmonthSelect.appendChild(optT);
+            });
+
+            // Years (todayYear - 5 .. todayYear + 5)
+            const today = new Date();
+            const currentYear = today.getFullYear();
+            for (let y = currentYear - 5; y <= currentYear + 5; y++) {
+                const opt = document.createElement("option");
+                opt.value = y;
+                opt.textContent = y;
+                tyearSelect.appendChild(opt);
+            }
+
+            // Set today's date as default
+            tdaySelect.value = today.getDate();
+            tmonthSelect.value = today.getMonth() + 1;
+            tyearSelect.value = currentYear;
+        }
+
+        function appendLog(text) {
+            const line = document.createElement("div");
+            line.className = "log-line";
+            line.textContent = text;
+            logBox.appendChild(line);
+            logBox.scrollTop = logBox.scrollHeight;
+        }
+
+        function clearLog() {
+            logBox.innerHTML = "";
+        }
+
+        function formatPretty(d) {
+            return d.toLocaleDateString("en-GB", {
+                day: "2-digit",
+                month: "long",
+                year: "numeric"
+            });
+        }
+
+        function showRandomError(type) {
+            const messages = ERROR_MESSAGES[type] || ["Something glitched. Try again, pro coder 😅"];
+            errorBox.innerHTML = pickRandom(messages);
+            errorBox.style.display = "block";
+            resultBox.style.display = "none";
+            calcBtn.disabled = false;
+        }
+
+        function computeNextBirthday() {
+            errorBox.style.display = "none";
+            resultBox.style.display = "none";
+            clearLog();
+
+            const bd = parseInt(bdaySelect.value, 10);
+            const bm = parseInt(bmonthSelect.value, 10);
+            const td = parseInt(tdaySelect.value, 10);
+            const tm = parseInt(tmonthSelect.value, 10);
+            const ty = parseInt(tyearSelect.value, 10);
+
+            let outcome = { kind: null };
+
+            if (!bd || !bm || !td || !tm || !ty) {
+                outcome.kind = "missingFields";
+                runProcessingSequence(outcome);
+                return;
+            }
+
+            // Construct today date and validate
+            const today = new Date(ty, tm - 1, td);
+            if (today.getMonth() !== tm - 1 || today.getDate() !== td) {
+                outcome.kind = "invalidToday";
+                runProcessingSequence(outcome);
+                return;
+            }
+            today.setHours(0, 0, 0, 0);
+
+            const nextBirthday = findNextValidBirthday(bd, bm, today);
+
+            if (!nextBirthday) {
+                outcome.kind = "invalidBirthday";
+                runProcessingSequence(outcome);
+                return;
+            }
+
+            if (nextBirthday.getTime() === today.getTime()) {
+                outcome.kind = "todayBirthday";
+                outcome.today = today;
+            } else {
+                outcome.kind = "success";
+                outcome.nextBirthday = nextBirthday;
+            }
+
+            runProcessingSequence(outcome);
+        }
+
+        // Find next valid occurrence of birthday (supports 29 Feb)
+        function findNextValidBirthday(bd, bm, today) {
+            const startYear = today.getFullYear();
+
+            // Search up to 8 years ahead (covers leap years safely)
+            for (let y = startYear; y <= startYear + 8; y++) {
+                const candidate = new Date(y, bm - 1, bd);
+                if (candidate.getMonth() === bm - 1 && candidate.getDate() === bd) {
+                    candidate.setHours(0, 0, 0, 0);
+                    if (candidate >= today) {
+                        return candidate;
+                    }
+                }
+            }
+            return null;
+        }
+
+        // Matrix-style visual loader
+        function startMatrixAnimation() {
+            if (matrixIntervalId) {
+                clearInterval(matrixIntervalId);
+            }
+            visualBox.style.display = "block";
+
+            matrixIntervalId = setInterval(() => {
+                const rows = 4;
+                const cols = 20;
+                let output = "";
+
+                for (let r = 0; r < rows; r++) {
+                    let line = "";
+                    for (let c = 0; c < cols; c++) {
+                        if (Math.random() < 0.15) {
+                            line += " ";
+                        } else {
+                            line += MATRIX_CHARS.charAt(Math.floor(Math.random() * MATRIX_CHARS.length));
+                        }
+                    }
+                    output += line + (r < rows - 1 ? "\n" : "");
+                }
+
+                visualBox.innerHTML = "<pre>" + output + "</pre>";
+            }, 110);
+        }
+
+        function stopMatrixAnimation() {
+            if (matrixIntervalId) {
+                clearInterval(matrixIntervalId);
+                matrixIntervalId = null;
+            }
+            visualBox.style.display = "none";
+            visualBox.innerHTML = "";
+        }
+
+        function runProcessingSequence(outcome) {
+            calcBtn.disabled = true;
+            clearLog();
+            startMatrixAnimation();
+
+            const cfg = MODE_CONFIG[currentMode] || MODE_CONFIG.standard;
+            const steps = cfg.steps;
+            const delay = cfg.delay;
+
+            let i = 0;
+            function nextStep() {
+                if (i < steps.length) {
+                    appendLog(steps[i]);
+                    i++;
+                    setTimeout(nextStep, delay);
+                } else {
+                    finalizeOutcome(outcome);
+                }
+            }
+
+            if (steps.length === 0) {
+                finalizeOutcome(outcome);
+            } else {
+                nextStep();
+            }
+        }
+
+        function finalizeOutcome(outcome) {
+            stopMatrixAnimation();
+
+            switch (outcome.kind) {
+                case "success":
+                    showResult(outcome.nextBirthday);
+                    break;
+                case "todayBirthday":
+                    showBirthdayMessage(outcome.today);
+                    break;
+                case "missingFields":
+                    showRandomError("missingFields");
+                    break;
+                case "invalidToday":
+                    showRandomError("invalidToday");
+                    break;
+                case "invalidBirthday":
+                    showRandomError("invalidBirthday");
+                    break;
+                default:
+                    showRandomError("missingFields");
+                    break;
+            }
+        }
+
+        function showResult(nextBirthday) {
+            resultBox.textContent = "Your next birthday is on: " + formatPretty(nextBirthday);
+            resultBox.style.display = "block";
+            calcBtn.disabled = false;
+        }
+
+        function showBirthdayMessage(today) {
+            clearLog();
+            errorBox.style.display = "none";
+            calcBtn.disabled = false;
+
+            resultBox.style.display = "block";
+            const template = pickRandom(BIRTHDAY_MESSAGES);
+            resultBox.innerHTML = template.replace("{DATE}", formatPretty(today));
+        }
+
+        calcBtn.addEventListener("click", computeNextBirthday);
+        window.addEventListener("load", initDropdowns);
+    </script>
+</body>
+</html>
